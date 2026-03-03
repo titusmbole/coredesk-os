@@ -1,0 +1,113 @@
+{% extends 'ticket/base.html' %}
+
+{% block title %}Edit Agent - CoreDesk OS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'agent_list' %}">Agents</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Edit {{ agent.username }}</li>
+            </ol>
+        </nav>
+        
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0"><i class="bi bi-pencil"></i> Edit Agent: {{ agent.username }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_username" class="form-label">
+                                <i class="bi bi-person"></i> Username
+                            </label>
+                            <input type="text" id="id_username" class="form-control" 
+                                   value="{{ agent.username }}" disabled>
+                            <small class="text-muted">Username cannot be changed</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_email" class="form-label">
+                                <i class="bi bi-envelope"></i> Email <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" name="email" id="id_email" 
+                                   class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                                   value="{{ agent.email }}" required>
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.email.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_first_name" class="form-label">
+                                <i class="bi bi-person-badge"></i> First Name
+                            </label>
+                            <input type="text" name="first_name" id="id_first_name" 
+                                   class="form-control"
+                                   value="{{ agent.first_name }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_last_name" class="form-label">
+                                <i class="bi bi-person-badge"></i> Last Name
+                            </label>
+                            <input type="text" name="last_name" id="id_last_name" 
+                                   class="form-control"
+                                   value="{{ agent.last_name }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_role" class="form-label">
+                                <i class="bi bi-shield"></i> Role <span class="text-danger">*</span>
+                            </label>
+                            <select name="role" id="id_role" class="form-select" required>
+                                {% for role in roles %}
+                                    <option value="{{ role.pk }}" {% if agent.profile.role.pk == role.pk %}selected{% endif %}>
+                                        {{ role.get_name_display }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_is_active" class="form-label">
+                                <i class="bi bi-toggle-on"></i> Status
+                            </label>
+                            <select name="is_active" id="id_is_active" class="form-select">
+                                <option value="1" {% if agent.is_active %}selected{% endif %}>Active</option>
+                                <option value="0" {% if not agent.is_active %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" name="reset_password" id="id_reset_password" 
+                                   class="form-check-input" value="1">
+                            <label for="id_reset_password" class="form-check-label">
+                                Reset password to default (Pass@1234!)
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'agent_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-check-lg"></i> Update Agent
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

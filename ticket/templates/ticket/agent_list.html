@@ -1,0 +1,81 @@
+{% extends 'ticket/base.html' %}
+
+{% block title %}Agents - CoreDesk OS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-people"></i> Agents</h1>
+    <a href="{% url 'agent_create' %}" class="btn btn-primary">
+        <i class="bi bi-person-plus"></i> Add Agent
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if agents %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for agent in agents %}
+                            <tr>
+                                <td>
+                                    <i class="bi bi-person-circle"></i>
+                                    {{ agent.username }}
+                                </td>
+                                <td>{{ agent.get_full_name|default:"-" }}</td>
+                                <td>{{ agent.email|default:"-" }}</td>
+                                <td>
+                                    {% if agent.profile.role %}
+                                        <span class="badge {% if agent.profile.is_admin %}bg-danger{% else %}bg-info{% endif %}">
+                                            {{ agent.profile.role.get_name_display }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">No Role</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if agent.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ agent.date_joined|date:"M d, Y" }}</td>
+                                <td>
+                                    <a href="{% url 'agent_edit' agent.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    {% if agent.pk != request.user.pk %}
+                                        <a href="{% url 'agent_delete' agent.pk %}" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-people" style="font-size: 3rem;"></i>
+                <p class="mt-2">No agents found.</p>
+                <a href="{% url 'agent_create' %}" class="btn btn-primary">
+                    <i class="bi bi-person-plus"></i> Add First Agent
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
