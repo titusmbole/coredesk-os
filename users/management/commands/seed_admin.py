@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
-from ticket.models import Role, UserProfile
+from users.models import Role, UserProfile
 
 
 class Command(BaseCommand):
@@ -60,6 +60,3 @@ class Command(BaseCommand):
             profile.save()
         
         self.stdout.write(self.style.SUCCESS('\nSeeding completed successfully!'))
-        self.stdout.write('\nYou can now login with:')
-        self.stdout.write(f'  Username: admin')
-        self.stdout.write(f'  Password: Pass@1234!')
